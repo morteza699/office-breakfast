@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="دُنگ صبحانه">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FBBF24"/>
+      <stop offset=".55" stop-color="#E59528"/>
+      <stop offset="1" stop-color="#B45309"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".25" cy=".18" r=".7">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="118" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="118" fill="url(#glow)"/>
+  <path d="M206 150c-16-22 16-38 0-62M256 140c-16-22 16-38 0-62M306 150c-16-22 16-38 0-62" fill="none" stroke="#FFF9F0" stroke-width="15" stroke-linecap="round" opacity=".85"/>
+  <ellipse cx="256" cy="330" rx="178" ry="132" fill="#7C3A0B" opacity=".28"/>
+  <ellipse cx="256" cy="318" rx="178" ry="132" fill="#FFF9F0"/>
+  <ellipse cx="256" cy="314" rx="142" ry="102" fill="#FFFFFF"/>
+  <circle cx="256" cy="306" r="62" fill="#FBBF24"/>
+  <circle cx="236" cy="286" r="18" fill="#FDE68A" opacity=".85"/>
+</svg>

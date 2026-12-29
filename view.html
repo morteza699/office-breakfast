@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>دُنگ صبحانه — نسخهٔ نمایشی</title>
+  <meta name="description" content="باز کردن نسخهٔ نمایشی (فقط‌خواندنی) دُنگ صبحانه">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" id="metaTheme" content="#FFF8EE">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --ground: #FFF8EE;
+      --card: #FFFFFF;
+      --border: #F4E4CE;
+      --text: #3B2618;
+      --quiet: #7A6550;
+      --amber: #D97706;
+      --amber-2: #F59E0B;
+      --amber-tint: #FEF1D6;
+      --shadow: 0 18px 46px -28px rgba(124, 58, 11, .55);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ground: #17110B;
+        --card: #241C13;
+        --border: #3B2E1E;
+        --text: #F7EFE3;
+        --quiet: #C0AD94;
+        --amber: #F5A524;
+        --amber-2: #FBBF24;
+        --amber-tint: #3B2B10;
+        --shadow: 0 18px 46px -28px rgba(0, 0, 0, .7);
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: var(--ground);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, "Vazirmatn", sans-serif;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      line-height: 1.7;
+    }
+    .card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 30px 24px 26px;
+      text-align: center;
+    }
+    .mascot {
+      width: 76px;
+      height: 76px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 10px;
+      animation: bob 1.5s ease-in-out infinite;
+    }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -.01em;
+    }
+    .sub {
+      margin: 0 0 18px;
+      color: var(--quiet);
+      font-size: .95rem;
+    }
+    .bar {
+      height: 8px;
+      border-radius: 99px;
+      background: var(--amber-tint);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .bar > span {
+      display: block;
+      width: 40%;
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--amber), var(--amber-2));
+      animation: slide 1.2s ease-in-out infinite;
+    }
+    @keyframes slide {
+      0% { transform: translateX(130%); }
+      100% { transform: translateX(-260%); }
+    }
+    .fallback {
+      margin: 0;
+      font-size: .86rem;
+      color: var(--quiet);
+    }
+    .fallback a {
+      color: var(--amber);
+      font-weight: 700;
+      text-decoration: none;
+      border-bottom: 1px dashed currentColor;
+    }
+    .fallback a:hover { opacity: .8; }
+    .noscript-note {
+      margin-top: 10px;
+      color: var(--quiet);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mascot, .bar > span { animation: none; }
+      .bar > span { width: 100%; opacity: .6; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <img class="mascot" src="assets/egg-mascot.webp" alt="" width="76" height="76">
+    <h1>دُنگ صبحانه</h1>
+    <p class="sub" aria-live="polite">در حال باز کردن نسخهٔ نمایشی…</p>
+    <div class="bar" aria-hidden="true"><span></span></div>
+    <p class="fallback">
+      اگر خودکار منتقل نشدی،
+      <a id="goLink" href="./?mode=view#live=eyJ1IjoiaHR0cHM6Ly92dmdxa2diYnhpeXZ5ampxdG1yYi5zdXBhYmFzZS5jbyIsImsiOiJzYl9wdWJsaXNoYWJsZV9xZ2gtWEJsVnI3c2ZHV1dIOWtmTlVBX2hhcXhsZlhRIiwiZyI6InNvYmhhbmVoLWFlNDhmNGYwOTcxOCJ9">اینجا را بزن</a>.
+    </p>
+    <noscript>
+      <p class="fallback noscript-note">اگر جاوااسکریپت مرورگر خاموش است، روی لینک بالا بزن تا نسخهٔ نمایشی باز شود.</p>
+    </noscript>
+  </main>
+  <script>
+    (function () {
+      // شناسهٔ عمومی اتاق و کلید publishable (بدون رمز ویرایش) برای نسخهٔ نمایشی زنده
+      var liveHash = 'eyJ1IjoiaHR0cHM6Ly92dmdxa2diYnhpeXZ5ampxdG1yYi5zdXBhYmFzZS5jbyIsImsiOiJzYl9wdWJsaXNoYWJsZV9xZ2gtWEJsVnI3c2ZHV1dIOWtmTlVBX2hhcXhsZlhRIiwiZyI6InNvYmhhbmVoLWFlNDhmNGYwOTcxOCJ9';
+      var target = './?mode=view#live=' + liveHash;
+
+      var meta = document.getElementById('metaTheme');
+      if (meta && window.matchMedia) {
+        meta.setAttribute('content', window.matchMedia('(prefers-color-scheme: dark)').matches ? '#17110B' : '#FFF8EE');
+      }
+      var a = document.getElementById('goLink');
+      if (a) a.setAttribute('href', target);
+
+      try { window.location.replace(target); } catch (e) { window.location.href = target; }
+    })();
+  </script>
+</body>
+</html>

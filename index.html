@@ -232,6 +232,52 @@
     .notice-body strong { font-size: 13px; font-weight: 800; }
     .notice-body span { opacity: .92; }
 
+    /* ===================== کارت لبخند صبحانه (v10) ===================== */
+    .fun-card {
+      position: relative; margin-top: 12px; padding: 10px 13px 11px;
+      border-radius: 20px; border: 1px solid color-mix(in srgb, var(--amber-2) 34%, var(--border));
+      background:
+        radial-gradient(150px 90px at 100% -30%, color-mix(in srgb, var(--amber-2) 18%, transparent), transparent 72%),
+        linear-gradient(135deg, var(--amber-tint) 0%, var(--card) 74%);
+      box-shadow: var(--shadow);
+    }
+    .fun-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .fun-title { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; }
+    .fun-kicker { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 800; color: var(--amber-ink); white-space: nowrap; }
+    .fun-type { display: inline-block; padding: 0 8px; border-radius: 99px; font-size: 10px; font-weight: 800; line-height: 1.9; white-space: nowrap; }
+    .fun-type.riddle { background: var(--amber-tint); color: var(--amber-ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--amber-2) 60%, transparent); }
+    .fun-type.joke { background: var(--green-tint); color: var(--green-ink); }
+    .fun-type.fun { background: var(--red-tint); color: var(--red-ink); }
+    .fun-tools { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; }
+    .fun-tool {
+      min-height: 34px; padding: 4px 10px; border-radius: 99px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+      background: var(--card); border: 1px solid var(--border); color: var(--quiet);
+      font-size: 11.5px; font-weight: 800; white-space: nowrap;
+      transition: transform .2s cubic-bezier(.34, 1.56, .64, 1), background .15s;
+    }
+    .fun-tool:active { transform: scale(.92); background: var(--fill); }
+    .fun-tool.fun-x { width: 34px; padding: 0; font-size: 17px; font-weight: 700; line-height: 1; color: var(--faint); }
+    .fun-text { margin: 7px 1px 0; font-size: 13.5px; font-weight: 700; line-height: 1.85; color: var(--text); }
+    .fun-ans-row { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+    .fun-reveal {
+      min-height: 36px; padding: 5px 13px; border-radius: 99px;
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--amber-btn); color: var(--on-amber); font-size: 12px; font-weight: 800;
+      box-shadow: 0 10px 16px -12px rgba(180, 83, 9, .85);
+      transition: transform .2s cubic-bezier(.34, 1.56, .64, 1), filter .15s;
+    }
+    .fun-reveal:active { transform: scale(.94); }
+    .fun-reveal.open { background: var(--card); color: var(--amber-ink); border: 1px solid var(--border); box-shadow: none; }
+    .fun-ans {
+      flex: 1 1 100%; padding: 8px 12px; border-radius: 13px;
+      background: var(--card); border: 1.5px dashed var(--amber-2);
+      font-size: 13px; font-weight: 800; line-height: 1.8; color: var(--amber-ink);
+      animation: funAnsIn .22s ease-out both;
+    }
+    .fun-ans-lbl { color: var(--quiet); font-weight: 700; font-size: 11.5px; }
+    @keyframes funAnsIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
     /* ===================== دکمه‌ها ===================== */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -2295,6 +2341,136 @@ function settlementInfo(m, calc) {
   return { tone: 'muted', label: 'تسویه است', amount: 0 };
 }
 
+/* ---------- 😄 لبخند صبحانه: چیستان / جوک / فانِ روز (فقط نمایشی؛ هیچ اثری روی محاسبه و همگام‌سازی ندارد) ---------- */
+const FUN_ITEMS = [
+  // چیستان‌ها (q و a)
+  { type: 'riddle', q: 'هرچه از آن برداری، بزرگ‌تر می‌شود. چیست؟', a: 'چاه 🕳️' },
+  { type: 'riddle', q: 'سرش را می‌بُری، گریه‌اش می‌گیرد. چیست؟', a: 'پیاز 🧅' },
+  { type: 'riddle', q: 'دندان دارد ولی هیچ‌وقت نمی‌جود. چیست؟', a: 'شانه' },
+  { type: 'riddle', q: 'گردن دارد ولی سر ندارد؛ صبح‌ها هم با چای کار دارد. چیست؟', a: 'قوری 🫖' },
+  { type: 'riddle', q: 'دو برادر زرد و سفید در یک خانه‌اند؛ تا خانه را نشکنی، بیرون نمی‌آیند. چیست؟', a: 'تخم‌مرغ 🥚' },
+  { type: 'riddle', q: 'کلاه دارد ولی سر ندارد، پا دارد ولی راه نمی‌رود. چیست؟', a: 'قارچ 🍄' },
+  { type: 'riddle', q: 'در خانه نشسته و روی دیوار راه می‌رود. چیست؟', a: 'ساعت 🕰️' },
+  { type: 'riddle', q: 'هر شب می‌آید و هر صبح می‌رود؛ هیچ‌کس ندیده‌اش. چیست؟', a: 'خواب 😴' },
+  { type: 'riddle', q: 'خودش تلخ است، ولی صبح‌ها همه با آن روزشان را شیرین می‌کنند. چیست؟', a: 'چای ☕' },
+  { type: 'riddle', q: 'هرچه بیشتر نگاهش کنی، باز هم فقط خودت را می‌بینی. چیست؟', a: 'آینه 🪞' },
+  { type: 'riddle', q: 'زیر آب زندگی می‌کند، ولی آب نمی‌نوشد. چیست؟', a: 'ماهی 🐟' },
+  { type: 'riddle', q: 'چهار پا دارد ولی راه نمی‌رود؛ صبح‌ها بشقاب و قوری رویش می‌نشینند. چیست؟', a: 'میز 🍽️' },
+  { type: 'riddle', q: 'در زمستان و تابستان سبز است و هیچ‌وقت لباسش را عوض نمی‌کند. چیست؟', a: 'درخت کاج 🌲' },
+  // جوک‌های کوتاه و تمیز
+  { type: 'joke', text: 'به کارمند پرسیدند: صبح‌ها چند تا چای می‌خوری؟ گفت: دو تا؛ اولی برای بیدار شدن، دومی برای یادم موندن که چرا بیدار شدم! ☕😄' },
+  { type: 'joke', text: 'به آشپز گفتند: املتت را چطور درست می‌کنی که این‌قدر خوشمزه است؟ گفت: اول تخم‌مرغ را قانع می‌کنم که امروز جوجه نشود! 🍳' },
+  { type: 'joke', text: 'تو صف صبحانه: لطفاً یک نان سنگک، یک پنیر، یک چای پررنگ، و اگر می‌شود یک کم آرامش کنارش! فروشنده: آرامش تمام شده، فقط چای داریم! 🥖' },
+  { type: 'joke', text: 'رئیس به کارمند: چرا این هفته چای‌خوری‌هایت بیشتر از کارت بوده؟ گفت: چون چای‌خوری هم کار است، فقط در گزارش‌ها نوشته نمی‌شود! 🫖' },
+  { type: 'joke', text: 'از رئیس پرسیدند: چرا جلسه‌های صبح را کوتاه‌تر نمی‌کنی؟ گفت: کوتاه‌تر از این نمی‌شود؛ مگر اینکه قوری را زودتر بیاورند! ☕' },
+  { type: 'joke', text: 'کارمند تازه‌کار پرسید: اینجا صبحانه مجانی است؟ گفتند: چای مجانی است، بقیه‌اش می‌رود در دُنگ آخر ماه! 🧾' },
+  { type: 'joke', text: 'به یکی گفتند: بین نان سنگک و بربری کدام را انتخاب می‌کنی؟ گفت: آن‌که پولش را یکی دیگر بدهد! 🥖' },
+  { type: 'joke', text: 'همکارم گفت: دیشب خواب دیدم صبحانه آماده است؛ بیدار شدم دیدم فقط ظرف‌های دیشب مانده! 🍽️' },
+  { type: 'joke', text: 'به کارمند گفتند: چرا پیام‌های صبح‌هایت این‌قدر کوتاه است؟ گفت: قبل از اولین چای فقط سه کلمه بلدم: «باشه»، «چشم»، «می‌رسد»! 📱' },
+  { type: 'joke', text: 'از یکی پرسیدند: صبحانه چه بخورم که تمام روز سرحال باشم؟ گفت: یک چای پررنگ، یک نان تازه، و یک زنگ ساعت که جرأت «پنج دقیقه دیگر» را از آدم بگیرد! ⏰' },
+  { type: 'joke', text: 'به کارمندی گفتند: چرا صبح‌ها این‌قدر سریع «چشم» می‌گویی؟ گفت: چون هنوز چای ننوشیده‌ام و مغزم روی حالت پاسخ خودکار است! 🤖' },
+  { type: 'joke', text: 'به یکی گفتند: چرا صبح‌ها با اینکه دیرت شده باز هم می‌خندی؟ گفت: چون بیدار شدم و دیدم همکارم هم مثل من دیر کرده! 😄' },
+  // جمله‌های فان صبحگاهی و رفاقتی
+  { type: 'fun', text: 'تخم‌مرغ تنها کسی است که صبح‌ها هم‌زمان هم سرش بالاست و هم سرش پایین! 🥚' },
+  { type: 'fun', text: 'چای صبحانه مثل پچ‌پچ است: کم‌کم گرمت می‌کند تا سر جلسه متوجه نشوی چه کردی! ☕' },
+  { type: 'fun', text: 'دُنگ صبحانه یعنی حساب‌وکتاب کنی که چند نفر به قوری ارادت داشتند! 🫖' },
+  { type: 'fun', text: 'در تقسیم هزینهٔ صبحانه سه چیز همیشه مساوی‌اند: نان، پنیر، و بهانه‌های امروز! 😅' },
+  { type: 'fun', text: 'نان سنگک تازه در صبحانه مثل پیام «آماده‌ام» در ساعت ۸ است؛ همه را دور خودش جمع می‌کند! 🥖' },
+  { type: 'fun', text: 'قوری هیچ‌وقت شکایت نمی‌کند؛ فقط گاهی به همه می‌فهماند که صبح زودتر از همه آمده! 🫖' },
+  { type: 'fun', text: 'صبحانهٔ تیمی یعنی هر کس یک تکه نان می‌گذارد، ولی همه یادشان است چه کسی همه‌اش را برداشته! 🧾' },
+  { type: 'fun', text: 'بهترین جای میز همیشه همان جایی است که پنیر و گوجه به آن نزدیک‌ترند! 🧀🍅' },
+  { type: 'fun', text: 'تا اولین لیوان چای ننوشی، جلسهٔ صبح فقط «صبح‌بخیر» و سر تکان دادن است! ☕🙂' },
+  { type: 'fun', text: 'اگر تخم‌مرغ را نصف کردی و نصفش را به همکار دادی، دُنگش را حساب کن؛ نصف نان را هم دادی، رفاقتش را! 🥚🤝' },
+  { type: 'fun', text: 'هزار تا برنامه برای روز بنویس؛ تا چای اول را ننوشی، برنامه‌ها فقط تزئینات‌اند! ☕' },
+  { type: 'fun', text: 'در جلسهٔ صبح، پیش‌نویس کارها روی دستمال کاغذی است؛ فقط تا قوری دوم کسی یادش نمی‌ماند! 😄' },
+  { type: 'fun', text: 'قشنگ‌ترین جملهٔ صبح‌ها: «چای هست، بفرمایید»؛ قشنگ‌ترش: «حساب این نوبت با من»! 🧾✨' },
+];
+
+const FUN_TYPE_LABEL = { riddle: 'چیستان', joke: 'جوک', fun: 'فان' };
+const FUN_LAST_KEY = 'ob_fun_last_v1';
+const FUN_HIDDEN_KEY = 'ob_fun_hidden_v1';
+const FUN_UI = { inited: false, idx: -1, revealed: false, hidden: false };
+
+function funPickIndex(exclude) {
+  const n = FUN_ITEMS.length;
+  if (n <= 0) return -1;
+  const ex = (typeof exclude === 'number' && exclude >= 0 && exclude < n) ? exclude : -1;
+  if (n === 1) return 0;
+  let i = Math.floor(Math.random() * n);
+  if (!(i >= 0 && i < n)) i = 0;
+  if (i === ex) i = (i + 1 + Math.floor(Math.random() * (n - 1))) % n;
+  return i;
+}
+
+function funInit() {
+  if (FUN_UI.inited) return;
+  FUN_UI.inited = true;
+  try { FUN_UI.hidden = sessionStorage.getItem(FUN_HIDDEN_KEY) === '1'; } catch (e) {}
+  let last = -1;
+  try {
+    const raw = localStorage.getItem(FUN_LAST_KEY);
+    if (raw !== null && raw !== '') {
+      const num = parseInt(raw, 10);
+      if (isFinite(num)) last = num;
+    }
+  } catch (e) {}
+  FUN_UI.idx = funPickIndex(last);
+  FUN_UI.revealed = false;
+  try { if (FUN_UI.idx >= 0) localStorage.setItem(FUN_LAST_KEY, String(FUN_UI.idx)); } catch (e) {}
+}
+
+function funCardHtml() {
+  funInit();
+  if (FUN_UI.hidden || !FUN_ITEMS.length) return '';
+  let i = FUN_UI.idx;
+  if (!(i >= 0 && i < FUN_ITEMS.length)) { i = funPickIndex(-1); FUN_UI.idx = i; }
+  const item = FUN_ITEMS[i] || FUN_ITEMS[0];
+  const type = FUN_TYPE_LABEL[item.type] ? item.type : 'fun';
+  const label = FUN_TYPE_LABEL[type];
+  let body = '<p class="fun-text">' + esc(type === 'riddle' ? (item.q || '') : (item.text || '')) + '</p>';
+  if (type === 'riddle') {
+    const open = !!FUN_UI.revealed;
+    body += '<div class="fun-ans-row">' +
+      '<button type="button" class="fun-reveal' + (open ? ' open' : '') + '" data-act="funReveal" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+      (open ? 'پنهانش کن 🙈' : 'ببینم جوابش چیه 👀') + '</button>' +
+      (open ? '<span class="fun-ans" id="funAnswer" role="status"><span class="fun-ans-lbl">جواب:</span> ' + esc(item.a || '') + '</span>' : '') +
+      '</div>';
+  }
+  return '<section class="fun-card" id="funCard" aria-label="لبخند صبحانه" data-fun-type="' + type + '">' +
+    '<div class="fun-top">' +
+      '<div class="fun-title"><span class="fun-kicker"><span aria-hidden="true">😄</span> لبخند صبحانه</span>' +
+      '<span class="fun-type ' + type + '">' + label + '</span></div>' +
+      '<div class="fun-tools">' +
+        '<button type="button" class="fun-tool" data-act="funNext" aria-label="لبخند بعدی" title="لبخند بعدی"><span aria-hidden="true">↻</span> بعدی</button>' +
+        '<button type="button" class="fun-tool fun-x" data-act="funDismiss" aria-label="بستن این کارت تا پایان همین نشست" title="بستن (تا پایان همین نشست)">×</button>' +
+      '</div>' +
+    '</div>' + body + '</section>';
+}
+
+function funNext() {
+  funInit();
+  FUN_UI.idx = funPickIndex(FUN_UI.idx);
+  FUN_UI.revealed = false;
+  try { if (FUN_UI.idx >= 0) localStorage.setItem(FUN_LAST_KEY, String(FUN_UI.idx)); } catch (e) {}
+  refresh();
+}
+
+function funToggleReveal() {
+  funInit();
+  const item = FUN_ITEMS[FUN_UI.idx];
+  if (!item || item.type !== 'riddle') return;
+  FUN_UI.revealed = !FUN_UI.revealed;
+  refresh();
+}
+
+function funDismiss() {
+  funInit();
+  FUN_UI.hidden = true;
+  FUN_UI.revealed = false;
+  try { sessionStorage.setItem(FUN_HIDDEN_KEY, '1'); } catch (e) {}
+  refresh();
+}
+
 function sampleBannerHtml() {
   if (VIEW.active) return '';
   if (!state || !stateHasSample(state)) return '';
@@ -2554,6 +2730,7 @@ function renderDashboard(calc, period) {
   const empty = calc.purchaseCount === 0 && calc.total === 0;
 
   let html = sampleBannerHtml();
+  html += funCardHtml();
   html += periodCardHtml(period);
   html += heroHtml(calc, period);
 
@@ -4863,6 +5040,7 @@ const READONLY_ACTS = {
   tab: 1, prevMonth: 1, nextMonth: 1, goToday: 1, openMonth: 1, pickMonth: 1, closeSheet: 1,
   copyReport: 1, viewRefresh: 1, copyLinkFromSheet: 1, shareLinkFromSheet: 1,
   copyReportFromSheet: 1, shareReportFromSheet: 1, enterViewOnly: 1, setPeriod: 1,
+  funNext: 1, funReveal: 1, funDismiss: 1,
 };
 
 function confirmGate(el) {
@@ -4930,6 +5108,9 @@ function onDocumentClick(e) {
     case 'stepQty': stepQty(el.dataset.item, el.dataset.member, Number(el.dataset.delta)); break;
     case 'zeroItem': zeroItem(el.dataset.item); break;
     case 'goUsage': setTab('usage'); break;
+    case 'funNext': funNext(); break;
+    case 'funReveal': funToggleReveal(); break;
+    case 'funDismiss': funDismiss(); break;
     case 'setPeriod': setPeriod(el.dataset.period); break;
     case 'openSettleSheet': openSettleSheet(); break;
     case 'confirmSettlement': confirmSettlement(); break;

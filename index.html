@@ -352,6 +352,7 @@
     .unit-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
     .unit-info strong { font-size: 13.5px; font-weight: 800; }
     .unit-info span { font-size: 11.5px; color: var(--quiet); line-height: 1.55; }
+    .unit-info .buy-note { display: block; margin-top: 2px; font-size: 10.5px; color: var(--quiet); line-height: 1.55; opacity: .92; }
     .unit-amt { font-size: 13px; font-weight: 800; white-space: nowrap; }
 
     /* ===================== لیست خریدها ===================== */
@@ -433,6 +434,7 @@
     .use-share { text-align: left; font-weight: 800; font-size: 12.5px; white-space: nowrap; direction: rtl; }
     .use-share small { display: block; font-size: 9.5px; color: var(--quiet); font-weight: 500; line-height: 1.2; }
     .use-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: 11.5px; color: var(--quiet); }
+    .use-buy-note { margin-top: 5px; padding-top: 6px; border-top: 1px dashed var(--border); font-size: 11px; color: var(--quiet); line-height: 1.7; }
 
     /* ===================== حالت خالی ===================== */
     .empty { text-align: center; padding: 26px 16px 22px; }
@@ -1827,6 +1829,7 @@ function buildReportText(st, periodOrYm) {
     if (g.spent <= 0 && g.consumed <= 0 && !(g.pendingPriceCount > 0)) continue;
     if (g.spent > 0 && g.consumed > 0) {
       let line = '🍳 ' + g.name + ': ' + fmtT(g.spent) + ' — ' + (g.qtyBought > 0 ? faNum(g.qtyBought) + ' عدد خرید، ' : '') + faNum(g.consumed) + ' عدد مصرف، هر عدد ' + fmtT(Math.round(g.unitPrice));
+      if (g.qtyBought > 0 && g.qtyBought > g.consumed) line += ' (قیمت خرید: هر عدد ' + fmtT(Math.round(g.boughtUnitPrice)) + '، ' + faNum(g.qtyBought - g.consumed) + ' عدد مانده)';
       if (g.guestQty > 0) line += ' • 🧑‍🤝‍🧑 مهمان: ' + faNum(g.guestQty) + ' عدد' + (g.guestCost > 0 ? ' (' + fmtT(g.guestCost) + '، تقسیم مساوی بین ' + faNum(g.guestReceivers || 0) + ' نفر)' : '');
       L.push(line);
     } else if (g.spent > 0) {
@@ -2409,7 +2412,10 @@ function unitSummaryCardHtml(calc) {
       ? ' • 🧑‍🤝‍🧑 مهمان ' + faNum(g.guestQty) + ' عدد' + (g.guestCost > 0 ? ' (' + fmtT(g.guestCost) + ')' : '')
       : '';
     if (g.spent > 0 && g.consumed > 0) {
-      sub = (g.qtyBought > 0 ? faNum(g.qtyBought) + ' عدد خرید' : 'بدون تعداد خرید') + ' • ' + faNum(g.consumed) + ' عدد مصرف • هر عدد ' + fmtT(Math.round(g.unitPrice)) + pendingSub + guestSub;
+      const buyNote = (g.qtyBought > 0 && g.qtyBought > g.consumed)
+        ? ' <span class="buy-note">· قیمت خرید: هر عدد ' + fmtT(Math.round(g.boughtUnitPrice)) + ' (' + faNum(g.qtyBought - g.consumed) + ' عدد مانده؛ هزینه کل فعلاً بین مصرف‌شده‌ها تقسیم شده)</span>'
+        : '';
+      sub = (g.qtyBought > 0 ? faNum(g.qtyBought) + ' عدد خرید' : 'بدون تعداد خرید') + ' • ' + faNum(g.consumed) + ' عدد مصرف • هر عدد ' + fmtT(Math.round(g.unitPrice)) + buyNote + pendingSub + guestSub;
     } else if (g.spent > 0) {
       sub = (g.qtyBought > 0 ? faNum(g.qtyBought) + ' عدد خرید' : 'خرید عددی') + ' • <span class="amber-txt">هنوز مصرفی ثبت نشده</span>' + pendingSub + guestSub;
     } else if (g.pendingPriceCount > 0) {
@@ -2834,12 +2840,16 @@ function usageSummaryCardHtml(calc) {
     if (remaining != null) stats.push(remaining >= 0 ? faNum(remaining) + ' عدد باقی‌مانده' : faNum(-remaining) + ' عدد بیشتر از خرید');
     let footLeft = g.spent > 0 ? 'هزینه این بازه: ' + fmtT(g.spent) : (g.pendingPriceCount > 0 ? 'قیمت این خرید هنوز ثبت نشده (در انتظار قیمت)' : 'هزینه‌ای ثبت نشده');
     if (g.guestCost > 0) footLeft += ' • 🧑‍🤝‍🧑 سهم مهمان: ' + fmtT(g.guestCost);
+    const buyNote = (g.spent > 0 && g.consumed > 0 && g.qtyBought > 0 && g.qtyBought > g.consumed)
+      ? '<div class="use-buy-note">قیمت خرید: هر عدد ' + fmtT(Math.round(g.boughtUnitPrice)) + ' · با مصرف کل ' + faNum(g.qtyBought) + ' عدد، قیمت واحد واقعی ' + fmtT(Math.round(g.boughtUnitPrice)) + ' می‌شود</div>'
+      : '';
     html += '<section class="card use-card">' +
       '<div class="use-head">' +
       '<div class="use-title"><span class="p-emoji big-emoji" aria-hidden="true">' + itemEmoji(g.name) + '</span><div><h2>' + esc(g.name) + '</h2><span class="use-stats">' + stats.join(' • ') + '</span></div></div>' +
       priceBox + '</div>' +
       '<div class="use-rows">' + rows + guestRow + '</div>' +
       '<div class="use-foot"><span>' + footLeft + '</span></div>' +
+      buyNote +
       '</section>';
   });
   return html;

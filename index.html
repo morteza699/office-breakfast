@@ -127,6 +127,7 @@
     .hide { display: none !important; }
     .ltr { direction: ltr; text-align: left; }
     .num { font-variant-numeric: tabular-nums; }
+    #fAmount { font-family: inherit; font-variant-numeric: tabular-nums; }
 
     .ic { width: 22px; height: 22px; display: inline-block; vertical-align: middle; flex: 0 0 auto; }
     .ic.tiny { width: 16px; height: 16px; }
@@ -1222,10 +1223,10 @@ function parseNum(s) {
   const n = Number(cleaned);
   return isFinite(n) ? n : 0;
 }
-/* ورودی مبلغ: جداکنندهٔ ۳رقمی زنده (مثلاً 130,000) — فقط ارقام انگلیسی و کامای ASCII */
+/* ورودی مبلغ: پذیرش ارقام فارسی، عربی و انگلیسی و حذف جداکننده‌ها (کاما، ٬، نقطه، فاصله) */
 function parseMoneyInput(val) {
   if (val == null) return 0;
-  const digits = toEnglishDigits(val).replace(/[^\d]/g, '');
+  const digits = toEnglishDigits(val).replace(/[,٬.\s]/g, '').replace(/[^\d]/g, '');
   if (!digits) return 0;
   const n = Number(digits);
   return isFinite(n) ? Math.min(Math.floor(n), 9007199254740991) : 0;
@@ -1234,7 +1235,7 @@ function formatMoneyInput(val) {
   if (val == null) return '';
   const digits = toEnglishDigits(val).replace(/[^\d]/g, '').replace(/^0+(?=\d)/, '');
   if (!digits) return '';
-  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return faNum(digits.replace(/\B(?=(\d{3})+(?!\d))/g, '٬'));
 }
 
 /* ---------- تقسیم دقیق با گرد کردن منصفانه (بزرگ‌ترین باقیمانده) ---------- */
@@ -5297,7 +5298,7 @@ function formatMoneyFieldLive(el) {
   let seen = 0;
   while (pos < formatted.length && seen < digitsBefore) {
     const c = formatted.charAt(pos);
-    if (c >= '0' && c <= '9') seen++;
+    if ((c >= '0' && c <= '9') || (c >= '۰' && c <= '۹')) seen++;
     pos++;
   }
   try { if (el.setSelectionRange) el.setSelectionRange(pos, pos); } catch (err) {}

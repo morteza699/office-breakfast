@@ -1,5 +1,5 @@
 /* دُنگ صبحانه — Service Worker سادهٔ آفلاین‌اول */
-const CACHE_NAME = 'dang-sobhaneh-v14';
+const CACHE_NAME = 'dang-sobhaneh-v15';
 const NAV_TIMEOUT_MS = 2000;
 const APP_SHELL = [
   './',

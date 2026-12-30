@@ -1209,14 +1209,32 @@ function fmt(v) {
   return (neg ? '−' : '') + faNum(s);
 }
 function fmtT(v) { return fmt(v) + ' تومان'; }
+function toEnglishDigits(v) {
+  if (v == null) return '';
+  return String(v)
+    .replace(/[۰-۹]/g, function (d) { return String(FA_DIGITS.indexOf(d)); })
+    .replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); });
+}
 function parseNum(s) {
   if (s == null) return 0;
-  const en = String(s)
-    .replace(/[۰-۹]/g, function (d) { return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); })
-    .replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); });
+  const en = toEnglishDigits(s);
   const cleaned = en.replace(/[,٬\s]/g, '').replace(/[^\d.\-]/g, '');
   const n = Number(cleaned);
   return isFinite(n) ? n : 0;
+}
+/* ورودی مبلغ: جداکنندهٔ ۳رقمی زنده (مثلاً 130,000) — فقط ارقام انگلیسی و کامای ASCII */
+function parseMoneyInput(val) {
+  if (val == null) return 0;
+  const digits = toEnglishDigits(val).replace(/[^\d]/g, '');
+  if (!digits) return 0;
+  const n = Number(digits);
+  return isFinite(n) ? Math.min(Math.floor(n), 9007199254740991) : 0;
+}
+function formatMoneyInput(val) {
+  if (val == null) return '';
+  const digits = toEnglishDigits(val).replace(/[^\d]/g, '').replace(/^0+(?=\d)/, '');
+  if (!digits) return '';
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 
 /* ---------- تقسیم دقیق با گرد کردن منصفانه (بزرگ‌ترین باقیمانده) ---------- */
@@ -3613,7 +3631,7 @@ function openPurchaseSheet(editId, opts) {
     qty = '';
     participants = new Set(liveMembers.filter(function (m) { return m.active !== false; }).map(function (m) { return m.id; }));
   }
-  const amountShown = pending || Math.round(Number(amount) || 0) === 0 ? '' : String(amount);
+  const amountShown = pending || Math.round(Number(amount) || 0) === 0 ? '' : formatMoneyInput(amount);
   const amountPlaceholder = pending ? 'بعد از پرداخت وارد می‌شود' : '0';
 
   const chips = CATEGORIES.map(function (c) {
@@ -3636,7 +3654,7 @@ function openPurchaseSheet(editId, opts) {
   const html = '<div class="form" data-split="' + splitType + '">' +
     '<div class="chips-row" role="group" aria-label="انتخاب سریع قلم">' + chips + '</div>' +
     '<label class="field"><span>عنوان خرید</span><input id="fName" class="input" value="' + esc(name) + '" placeholder="مثلاً نون سنگک" autocomplete="off" maxlength="50"></label>' +
-    '<label class="field"><span>مبلغ (تومان)</span><input id="fAmount" class="input ltr num" inputmode="numeric" value="' + esc(amountShown) + '" placeholder="' + esc(amountPlaceholder) + '" autocomplete="off"' + (pending ? ' disabled' : '') + '></label>' +
+    '<label class="field"><span>مبلغ (تومان)</span><input id="fAmount" class="input ltr num" type="text" inputmode="numeric" value="' + esc(amountShown) + '" placeholder="' + esc(amountPlaceholder) + '" autocomplete="off"' + (pending ? ' disabled' : '') + '></label>' +
     '<label class="pending-toggle" for="fPending"><input type="checkbox" id="fPending"' + (pending ? ' checked' : '') + '>' +
     '<span><span class="pt-title">در انتظار قیمت / پرداخت نشده (فعلاً فقط موجودی ثبت شود)</span>' +
     '<span class="pt-sub">مبلغش را بعداً که پرداخت شد وارد کن؛ تا آن موقع در دُنگ کسی حساب نمی‌شود ولی تعداد موجودی اقلام عددی همین حالا لحاظ می‌شود.</span></span></label>' +
@@ -3809,7 +3827,7 @@ function updateUnitHint() {
   const body = $('#sheetBody');
   if (!body || body.dataset.split !== 'unit') return;
   const pending = pendingChecked();
-  const amt = pending ? 0 : parseNum($('#fAmount') ? $('#fAmount').value : '');
+  const amt = pending ? 0 : parseMoneyInput($('#fAmount') ? $('#fAmount').value : '');
   const q = parseNum($('#fQty') ? $('#fQty').value : '');
   let txt;
   if (pending) {
@@ -3833,7 +3851,7 @@ function savePurchaseFromSheet(editId) {
 
   const name = ($('#fName') ? $('#fName').value : '').trim();
   const pending = pendingChecked();
-  const amount = pending ? 0 : Math.round(parseNum($('#fAmount') ? $('#fAmount').value : ''));
+  const amount = pending ? 0 : parseMoneyInput($('#fAmount') ? $('#fAmount').value : '');
   const date = readPickerDateIso();
   const payerId = $('#fPayer') ? $('#fPayer').value : '';
   const splitType = body.dataset.split === 'unit' ? 'unit' : 'shared';
@@ -5207,6 +5225,11 @@ function onDocumentChange(e) {
   const t = e.target;
   if (!t) return;
   if (t.id === 'fPending') { applyPendingToggle(); return; }
+  if (t.id === 'fAmount') {
+    if (!t.disabled) t.value = formatMoneyInput(t.value);
+    updateUnitHint();
+    return;
+  }
   if (t.id === 'importFile') {
     const f = t.files && t.files[0];
     t.value = '';
@@ -5257,10 +5280,38 @@ function onDocumentChange(e) {
   else if (dc === 'setDailyNote') setDailyNote(t.value);
 }
 
+function formatMoneyFieldLive(el) {
+  if (!el) return;
+  const raw = String(el.value == null ? '' : el.value);
+  const caret = typeof el.selectionStart === 'number' ? el.selectionStart : raw.length;
+  const enRaw = toEnglishDigits(raw);
+  let digitsBefore = 0;
+  for (let i = 0; i < caret && i < enRaw.length; i++) {
+    const c = enRaw.charAt(i);
+    if (c >= '0' && c <= '9') digitsBefore++;
+  }
+  const formatted = formatMoneyInput(raw);
+  if (formatted === raw) return;
+  el.value = formatted;
+  let pos = 0;
+  let seen = 0;
+  while (pos < formatted.length && seen < digitsBefore) {
+    const c = formatted.charAt(pos);
+    if (c >= '0' && c <= '9') seen++;
+    pos++;
+  }
+  try { if (el.setSelectionRange) el.setSelectionRange(pos, pos); } catch (err) {}
+}
+
 function onDocumentInput(e) {
   const t = e.target;
   if (!t) return;
-  if (t.id === 'fAmount' || t.id === 'fQty') updateUnitHint();
+  if (t.id === 'fAmount') {
+    if (!t.disabled) formatMoneyFieldLive(t);
+    updateUnitHint();
+    return;
+  }
+  if (t.id === 'fQty') updateUnitHint();
 }
 
 function openMonthSheet() {

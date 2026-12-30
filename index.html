@@ -14,6 +14,8 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-180.png">
   <style>
+    /* جلوگیری از زوم دوتپ ناخواسته در iOS Safari؛ پینچ‌زوم حفظ می‌شود */
+    html, body, button, a, input, select, textarea, label, [role="button"] { touch-action: manipulation; }
     /* ===================== تم صبحانه (روشن / تاریک) ===================== */
     :root {
       --ground: #FFF8EE;

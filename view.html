@@ -10,6 +10,8 @@
   <meta name="theme-color" id="metaTheme" content="#FFF8EE">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <style>
+    /* جلوگیری از زوم دوتپ ناخواسته در iOS Safari؛ پینچ‌زوم حفظ می‌شود */
+    html, body, button, a, input, select, textarea, label, [role="button"] { touch-action: manipulation; }
     :root {
       --ground: #FFF8EE;
       --card: #FFFFFF;

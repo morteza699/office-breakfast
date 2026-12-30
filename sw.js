@@ -1,5 +1,6 @@
 /* دُنگ صبحانه — Service Worker سادهٔ آفلاین‌اول */
-const CACHE_NAME = 'dang-sobhaneh-v12';
+const CACHE_NAME = 'dang-sobhaneh-v13';
+const NAV_TIMEOUT_MS = 2000;
 const APP_SHELL = [
   './',
   './index.html',
@@ -37,19 +38,25 @@ self.addEventListener('fetch', (event) => {
   try { url = new URL(req.url); } catch (e) { return; }
   if (url.origin !== self.location.origin) return; // درخواست‌های Supabase دست‌نخورده رد می‌شوند
 
-  // صفحه‌ها: اول شبکه (تازه‌ترین نسخه)، اگر آفلاین بود کش
+  // صفحه‌ها: اول شبکه (تازه‌ترین نسخه)؛ اگر نسخهٔ کش‌شده هست و شبکه تا ۲ ثانیه پاسخ ok نداد، کش فوری
   if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(() => caches.match('./index.html').then((cached) => cached || caches.match('./')))
-    );
+    const networkRes = fetch(req).then((res) => {
+      if (res && res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy)).catch(() => {});
+      }
+      return res;
+    });
+    event.waitUntil(networkRes.then(() => {}, () => {}));
+    event.respondWith((async () => {
+      const cached = (await caches.match('./index.html')) || (await caches.match('./'));
+      if (!cached) {
+        return networkRes.catch(() => caches.match('./index.html').then((c) => c || caches.match('./')));
+      }
+      const networkOk = networkRes.then((res) => (res && res.ok ? res : null)).catch(() => null);
+      const timeout = new Promise((resolve) => setTimeout(() => resolve(cached), NAV_TIMEOUT_MS));
+      return Promise.race([networkOk.then((res) => res || cached), timeout]);
+    })());
     return;
   }
 

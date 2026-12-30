@@ -90,7 +90,7 @@
 ### گزینهٔ ۲: Cloudflare Pages
 در داشبورد Cloudflare → **Workers & Pages → Create → Pages → Upload assets** و همین پوشه را آپلود کن (یا به مخزن GitHub وصلش کن).
 
-> بعد از هر تغییر در فایل‌ها، شمارهٔ `CACHE_NAME` در `sw.js` را یکی زیاد کن (نسخهٔ فعلی: `dang-sobhaneh-v12`) تا نسخهٔ جدید جایگزین شود.
+> بعد از هر تغییر در فایل‌ها، شمارهٔ `CACHE_NAME` در `sw.js` را یکی زیاد کن (نسخهٔ فعلی: `dang-sobhaneh-v13`) تا نسخهٔ جدید جایگزین شود.
 
 ## نصب روی گوشی
 - **iPhone (Safari):** Share → **Add to Home Screen**
